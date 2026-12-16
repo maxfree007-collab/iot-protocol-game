@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REST API & IoT Control Lab</title>
+<style>
+:root{--ink:#17233e;--muted:#71809a;--line:#e5eaf3;--blue:#2864ef;--purple:#6541e8;--bg:#f4f6fb;--green:#139b72;--orange:#e59a32;--red:#d84d5c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f4f6fc,#eef2fa);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:var(--ink)}
+.app{max-width:1500px;margin:auto;padding:22px}.header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#5d46e8;color:white;display:grid;place-items:center;font-size:21px}.brand h1{font-size:19px;margin:0}.brand p{font-size:11px;color:var(--muted);margin:3px 0}.live{font-size:11px;color:var(--green);background:#e7f8f1;border:1px solid #ccefe1;border-radius:20px;padding:8px 12px;font-weight:800}
+.layout{display:grid;grid-template-columns:1.02fr 1fr;gap:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 7px 20px #1c31520b}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.section-title h2{font-size:14px;margin:0}.hint{font-size:10px;color:var(--muted)}
+.devices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.device{border:1px solid var(--line);border-radius:13px;background:#fff;padding:12px 8px;text-align:center;cursor:pointer;transition:.15s}.device:hover{transform:translateY(-2px);border-color:#aabcf7}.device.selected{border:2px solid #e3bf42;background:#fffdf3;padding:11px 7px}.device .ico{font-size:23px}.device b{display:block;font-size:11px;margin-top:5px}.device small{font-size:9px;color:var(--muted)}.device .state{display:block;font-size:9px;font-weight:800;margin-top:5px;color:var(--green)}
+.methodbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.method{border:1px solid var(--line);border-radius:9px;padding:9px 5px;background:#fff;font-size:10px;font-weight:900;color:#68758c}.method.active{color:white;border-color:transparent}.GET.active{background:#2563eb}.POST.active{background:#15966f}.PUT.active{background:#d78b23}.DELETE.active{background:#d34c5b}
+.field{margin:10px 0}.field label{display:block;font-size:10px;font-weight:800;color:#52627c;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe5ef;border-radius:9px;padding:9px;font:11px ui-monospace,monospace;color:#263652;background:#fbfcff}.field textarea{min-height:90px;resize:vertical}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--purple);color:white;font-weight:800;font-size:11px;cursor:pointer}.btn.secondary{background:#edf1fa;color:#43516b}.btn.green{background:#15966f}.btn.red{background:#d34c5b}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.terminal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.terminal{background:#111a30;border-radius:13px;color:#dce6ff;min-height:175px;padding:12px;overflow:hidden}.terminal h3{font-size:10px;color:#a9b8d5;margin:0 0 10px}.terminal pre{font:10px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#dce6ff}.terminal .ok{color:#65e0b0}.terminal .warn{color:#ffd17a}.terminal .bad{color:#ff8994}
+.arch{margin-top:12px;border:1px solid #ecd66d;background:#fffef7;border-radius:13px;padding:15px}.flow{display:flex;align-items:center;justify-content:space-between;gap:7px}.node{min-width:75px;text-align:center}.node .ico{font-size:24px}.node b{display:block;font-size:10px;margin-top:4px}.node small{font-size:8px;color:var(--muted)}.arrow{flex:1;text-align:center;color:#5c80d8;font-size:16px}.arch-caption{text-align:center;color:var(--muted);font-size:9px;margin-top:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}.metric{border:1px solid var(--line);border-radius:12px;padding:11px}.metric small{display:block;color:var(--muted);font-size:9px;font-weight:800}.metric strong{display:block;font-size:19px;margin-top:5px}.metric em{font-size:9px;color:var(--green);font-style:normal}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.chartbox{height:160px}.chartbox canvas{width:100%;height:100%}.log{max-height:175px;overflow:auto}.logrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f6;font-size:10px}.pill{border-radius:20px;padding:3px 7px;background:#e7f8f1;color:#087e5d;font-size:9px;font-weight:800}.pill.error{background:#fff0f0;color:#b83242}.footer{text-align:center;color:#9aa6b8;font-size:9px;margin:17px 0 4px}
+@media(max-width:850px){.layout,.lower{grid-template-columns:1fr}.app{padding:12px}.header{align-items:flex-start}.terminal-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:470px){.devices{grid-template-columns:repeat(2,1fr)}.terminal-grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.flow{flex-wrap:wrap}.arrow{min-width:18px}}
+</style>
+</head>
+<body><div class="app">
+<header class="header"><div class="brand"><div class="logo">⌘</div><div><h1>REST API & IoT Control Lab</h1><p>Explore REST methods, API requests, device control and live IoT telemetry</p></div></div><div class="live"><span id="liveDot">●</span> SIMULATION ONLINE</div></header>
+<div class="layout">
+<section class="panel">
+ <div class="section-title"><h2>① Select IoT devices</h2><span class="hint">Select multiple devices · click again to deselect</span></div>
+ <div class="devices" id="devices">
+  <div class="device selected" data-device="light"><div class="ico">💡</div><b>Smart Light</b><small>LED controller</small><span class="state" id="state-light">ON · 75%</span></div>
+  <div class="device" data-device="thermostat"><div class="ico">🌡️</div><b>Thermostat</b><small>Temperature sensor</small><span class="state" id="state-thermostat">24.5 °C</span></div>
+  <div class="device" data-device="door"><div class="ico">🚪</div><b>Smart Door</b><small>Access controller</small><span class="state" id="state-door">LOCKED</span></div>
+  <div class="device" data-device="fan"><div class="ico">🌀</div><b>Smart Fan</b><small>Motor controller</small><span class="state" id="state-fan">OFF</span></div>
+  <div class="device" data-device="motion"><div class="ico">🏃</div><b>Motion Sensor</b><small>Presence detector</small><span class="state" id="state-motion">CLEAR</span></div>
+  <div class="device" data-device="air"><div class="ico">🍃</div><b>Air Quality</b><small>Environmental sensor</small><span class="state" id="state-air">GOOD · 32 AQI</span></div>
+  <div class="device" data-device="plug"><div class="ico">🔌</div><b>Smart Plug</b><small>Power controller</small><span class="state" id="state-plug">ON · 120 W</span></div>
+  <div class="device" data-device="camera"><div class="ico">📷</div><b>Security Camera</b><small>Video monitoring</small><span class="state" id="state-camera">ONLINE</span></div>
+  <div class="device" data-device="smoke"><div class="ico">🚨</div><b>Smoke Detector</b><small>Fire safety sensor</small><span class="state" id="state-smoke">CLEAR</span></div>
+  <div class="device" data-device="leak"><div class="ico">💧</div><b>Water Leak Sensor</b><small>Leak detection</small><span class="state" id="state-leak">DRY</span></div>
+  <div class="device" data-device="soil"><div class="ico">🌱</div><b>Soil Moisture</b><small>Smart agriculture</small><span class="state" id="state-soil">42%</span></div>
+  <div class="device" data-device="energy"><div class="ico">⚡</div><b>Energy Meter</b><small>Power monitoring</small><span class="state" id="state-energy">1.8 kW</span></div>
+  <div class="device" data-device="garage"><div class="ico">🚗</div><b>Garage Door</b><small>Access controller</small><span class="state" id="state-garage">CLOSED</span></div>
+  <div class="device" data-device="co2"><div class="ico">🌫️</div><b>CO₂ Sensor</b><small>Indoor air sensor</small><span class="state" id="state-co2">620 ppm</span></div>
+ </div>
+ <div class="section-title" style="margin-top:18px"><h2>② HTTP request method</h2><span class="hint">Select a REST operation</span></div>
+ <div class="methodbar"><button class="method GET active" data-method="GET">GET</button><button class="method POST" data-method="POST">POST</button><button class="method PUT" data-method="PUT">PUT</button><button class="method DELETE" data-method="DELETE">DELETE</button></div>
+ <div class="field"><label>API ENDPOINT</label><input id="endpoint" value="/api/v1/devices/light"></div>
+ <div class="field"><label>REQUEST BODY (JSON)</label><textarea id="body">{
+  "power": true,
+  "brightness": 75
+}</textarea></div>
+ <div class="actions"><button class="btn" id="send">▶ Send API Request</button><button class="btn secondary" id="reset">Reset request</button><button class="btn secondary" id="selectAll">Select all</button><button class="btn secondary" id="clearSelection">Clear selection</button><span class="hint" id="selectionCount">1 device selected</span><span class="hint" id="requestHint">GET retrieves device state</span></div>
+</section>
+<section class="panel">
+ <div class="section-title"><h2>③ API request & response</h2><span class="hint">Local REST API simulation</span></div>
+ <div class="actions" style="margin-bottom:9px"><span class="pill" id="statusCode">READY · 200</span><span class="hint" id="latency">Response time: —</span></div>
+ <div class="terminal-grid">
+  <div class="terminal"><h3>● REQUEST PREVIEW</h3><pre id="requestView">GET /api/v1/devices/light
+Accept: application/json
+
+// Select a method and send.</pre></div>
+  <div class="terminal"><h3>● RESPONSE BODY</h3><pre id="responseView"><span class="warn">Waiting for your first API request…</span></pre></div>
+ </div>
+ <div class="arch"><div class="section-title"><h2>④ IoT communication architecture</h2><span class="hint">Request / response flow</span></div><div class="flow">
+  <div class="node"><div class="ico">💻</div><b>Client</b><small>Web interface</small></div><div class="arrow">→<small> HTTP </small>→</div>
+  <div class="node"><div class="ico">⚙️</div><b>REST API</b><small>Request handler</small></div><div class="arrow">⇄<small> JSON </small>⇄</div>
+  <div class="node"><div class="ico">📡</div><b>IoT Device</b><small id="archDevice">Smart Light</small></div>
+ </div><div class="arch-caption">Client sends an HTTP request · API validates and processes it · Device state is returned as JSON</div></div>
+ <div class="metrics">
+  <div class="metric"><small>API REQUESTS</small><strong id="requests">0</strong><em>Session total</em></div>
+  <div class="metric"><small>SUCCESS RATE</small><strong id="success">—</strong><em>2xx responses</em></div>
+  <div class="metric"><small>AVG RESPONSE</small><strong id="avgTime">—</strong><em>Simulated latency</em></div>
+ </div>
+</section>
+</div>
+<div class="lower">
+ <section class="panel"><div class="section-title"><h2>⑤ Live IoT telemetry</h2><span class="pill">STREAMING</span></div><p class="hint">Sensor values update automatically every second.</p><div class="chartbox"><canvas id="telemetryChart"></canvas></div><div class="metrics">
+  <div class="metric"><small>TEMPERATURE</small><strong id="temp">24.5 °C</strong></div><div class="metric"><small>HUMIDITY</small><strong id="humidity">56%</strong></div><div class="metric"><small>AIR QUALITY</small><strong id="aqi">32 AQI</strong></div>
+ </div></section>
+ <section class="panel"><div class="section-title"><h2>⑥ API activity log</h2><button class="btn secondary" id="clearLog">Clear log</button></div><div class="log" id="log"><div class="hint">Your API requests will appear here.</div></div></section>
+</div>
+<div class="footer">REST API & IoT Control Lab · Interactive browser simulation · No real devices, backend server or external API connection required</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const devices={
+ light:{name:"Smart Light",state:{power:true,brightness:75},get:()=>({power:devices.light.state.power,brightness:devices.light.state.brightness,unit:"%"})},
+ thermostat:{name:"Thermostat",state:{target:24.5},get:()=>({temperature:+devices.thermostat.state.target.toFixed(1),unit:"°C"})},
+ door:{name:"Smart Door",state:{locked:true},get:()=>({locked:devices.door.state.locked})},
+ fan:{name:"Smart Fan",state:{power:false,speed:0},get:()=>({power:devices.fan.state.power,speed:devices.fan.state.speed,unit:"%"})},
+ motion:{name:"Motion Sensor",state:{detected:false},get:()=>({motion:devices.motion.state.detected?"DETECTED":"CLEAR"})},
+ air:{name:"Air Quality",state:{aqi:32},get:()=>({aqi:devices.air.state.aqi,quality:devices.air.state.aqi<50?"GOOD":"MODERATE"})},
+ plug:{name:"Smart Plug",state:{power:true,powerWatts:120},get:()=>({power:devices.plug.state.power,powerWatts:devices.plug.state.power?devices.plug.state.powerWatts:0,unit:"W"})},
+ camera:{name:"Security Camera",state:{online:true,recording:true},get:()=>({online:devices.camera.state.online,recording:devices.camera.state.recording})},
+ smoke:{name:"Smoke Detector",state:{alarm:false,smokeLevel:3},get:()=>({alarm:devices.smoke.state.alarm,smokeLevel:devices.smoke.state.smokeLevel,unit:"ppm"})},
+ leak:{name:"Water Leak Sensor",state:{leakDetected:false},get:()=>({leakDetected:devices.leak.state.leakDetected,status:devices.leak.state.leakDetected?"LEAK DETECTED":"DRY"})},
+ soil:{name:"Soil Moisture",state:{moisture:42},get:()=>({moisture:devices.soil.state.moisture,unit:"%"})},
+ energy:{name:"Energy Meter",state:{powerKW:1.8},get:()=>({powerKW:devices.energy.state.powerKW,unit:"kW"})},
+ garage:{name:"Garage Door",state:{open:false},get:()=>({open:devices.garage.state.open,status:devices.garage.state.open?"OPEN":"CLOSED"})},
+ co2:{name:"CO₂ Sensor",state:{ppm:620},get:()=>({co2:devices.co2.state.ppm,unit:"ppm",quality:devices.co2.state.ppm<1000?"NORMAL":"HIGH"})}
+};
+let selected="light",selectedDevices=new Set(["light"]),method="GET",count=0,success=0,times=[],log=[],series=[];
+function endpoint(){return "/api/v1/devices?ids="+Array.from(selectedDevices).join(",")}
+function refreshOutputForSelection(){
+ const ids=Array.from(selectedDevices);
+ const ep=endpoint();
+ $("endpoint").value=ep;
+ $("archDevice").textContent=ids.length===1?devices[ids[0]].name:ids.length+" devices";
+ $("selectionCount").textContent=ids.length+" device"+(ids.length===1?"":"s")+" selected";
+ $("requestView").textContent=method+" "+ep+"\nAccept: application/json\nContent-Type: application/json\n\n"+(method==="GET"?"// Ready to retrieve the selected device state.":"// Configure the request body, then send the request.");
+ $("responseView").innerHTML='<span class="warn">Selection changed. Send the '+method+' request to view the new output.</span>';
+ $("statusCode").textContent="READY · —";
+ $("statusCode").className="pill";
+ $("latency").textContent="Response time: —";
+}
+function selectDevice(id){
+ if(selectedDevices.has(id)){if(selectedDevices.size===1){$("requestHint").textContent="Select at least one device.";return;}selectedDevices.delete(id);}
+ else selectedDevices.add(id);
+ selected=id;
+ document.querySelectorAll("[data-device]").forEach(x=>x.classList.toggle("selected",selectedDevices.has(x.dataset.device)));
+ $("body").value=JSON.stringify(defaultBody(),null,2);
+ updateHint();
+ refreshOutputForSelection();
+}
+function defaultBody(){let d=devices[selected];return JSON.parse(JSON.stringify(d.state))}
+function setMethod(m){method=m;document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("active",x.dataset.method===m));updateHint();refreshOutputForSelection();}
+function updateHint(){let h={GET:"GET retrieves the current device state",POST:"POST sends a command to the device",PUT:"PUT replaces the device configuration",DELETE:"DELETE resets or removes the selected device configuration"};$("requestHint").textContent=h[method];}
+document.querySelectorAll("[data-device]").forEach(x=>x.onclick=()=>selectDevice(x.dataset.device));
+document.querySelectorAll("[data-method]").forEach(x=>x.onclick=()=>setMethod(x.dataset.method));
+function handleRequest(){
+ let started=performance.now(),ids=Array.from(selectedDevices),payload={};
+ try{payload=$("body").value.trim()?JSON.parse($("body").value):{};}catch(e){showResponse(400,{error:"Invalid JSON",message:"Please correct the request body and try again."},0,false);return;}
+ if(!ids.length){showResponse(400,{error:"No devices selected",message:"Select one or more devices first."},0,false);return;}
+ if(!urlIsValid($("endpoint").value.trim())){showResponse(404,{error:"Not Found",message:"Use /api/v1/devices or /api/v1/devices?ids=..."} ,0,false);return;}
+ let results=[];
+ ids.forEach(id=>{
+  let d=devices[id],response={device:id,name:d.name},status=200;
+  if(method==="GET"){
+   response={...response,status:"success",data:d.get(),message:"Device state retrieved successfully."};
+  }else if(method==="POST"||method==="PUT"){
+   if(id==="light"){if("power"in payload)d.state.power=!!payload.power;if("brightness"in payload)d.state.brightness=Math.max(0,Math.min(100,+payload.brightness||0));}
+   if(id==="thermostat"&&("target"in payload||"temperature"in payload))d.state.target=+(payload.target??payload.temperature);
+   if(id==="door"&&("locked"in payload))d.state.locked=!!payload.locked;
+   if(id==="fan"){if("power"in payload)d.state.power=!!payload.power;if("speed"in payload)d.state.speed=Math.max(0,Math.min(100,+payload.speed||0));}
+   if(id==="motion"&&"detected"in payload)d.state.detected=!!payload.detected;
+   if(id==="air"&&"aqi"in payload)d.state.aqi=Math.max(0,+payload.aqi||0);
+   if(id==="plug"){if("power"in payload)d.state.power=!!payload.power;if("powerWatts"in payload)d.state.powerWatts=Math.max(0,+payload.powerWatts||0);}
+   if(id==="camera"){if("online"in payload)d.state.online=!!payload.online;if("recording"in payload)d.state.recording=!!payload.recording;}
+   if(id==="smoke"){if("alarm"in payload)d.state.alarm=!!payload.alarm;if("smokeLevel"in payload)d.state.smokeLevel=Math.max(0,+payload.smokeLevel||0);}
+   if(id==="leak"&&"leakDetected"in payload)d.state.leakDetected=!!payload.leakDetected;
+   if(id==="soil"&&"moisture"in payload)d.state.moisture=Math.max(0,Math.min(100,+payload.moisture||0));
+   if(id==="energy"&&"powerKW"in payload)d.state.powerKW=Math.max(0,+payload.powerKW||0);
+   if(id==="garage"&&"open"in payload)d.state.open=!!payload.open;
+   if(id==="co2"&&"ppm"in payload)d.state.ppm=Math.max(0,+payload.ppm||0);
+   response={...response,status:"success",message:method+" command applied to simulated device.",data:d.get()};
+  }else if(method==="DELETE"){
+   d.state=({
+    light:{power:false,brightness:0},thermostat:{target:20},door:{locked:true},fan:{power:false,speed:0},motion:{detected:false},air:{aqi:0},
+    plug:{power:false,powerWatts:0},camera:{online:false,recording:false},smoke:{alarm:false,smokeLevel:0},leak:{leakDetected:false},soil:{moisture:0},energy:{powerKW:0},garage:{open:false},co2:{ppm:400}
+   })[id];
+   response={...response,status:"success",message:"Device configuration reset to its safe default.",data:d.get()};
+  }
+  results.push(response);
+ });
+ let elapsed=Math.round(18+Math.random()*65+(performance.now()-started));
+ showResponse(200,{status:"success",selectedDeviceCount:ids.length,results},elapsed,true);
+ renderDeviceStates();
+}
+function urlIsValid(url){return url.startsWith("/api/v1/devices");}
+function showResponse(code,obj,ms,ok){
+ count++;if(ok)success++;times.push(ms);times=times.slice(-30);
+ $("statusCode").textContent=(ok?"SUCCESS · ":"ERROR · ")+code;
+ $("statusCode").className="pill"+(ok?"":" error");
+ $("latency").textContent="Response time: "+ms+" ms";
+ if(method==="DELETE" && ok){
+  $("requestView").textContent="";
+  $("responseView").textContent="";
+  $("requestView").innerHTML='<span class="warn">Screen cleared after DELETE request.</span>';
+  $("responseView").innerHTML='<span class="ok">✓ Selected device configuration reset successfully. Display cleared.</span>';
+ }else{
+  $("requestView").textContent=method+" "+$("endpoint").value+"\\nAccept: application/json\\nContent-Type: application/json\\n\\n"+(method==="GET"?"":$("body").value);
+  $("responseView").textContent=JSON.stringify(obj,null,2);
+ }
+ $("requests").textContent=count;
+ $("success").textContent=Math.round(success/count*100)+"%";
+ $("avgTime").textContent=Math.round(times.reduce((a,b)=>a+b,0)/times.length)+" ms";
+ log.unshift({method,device:Array.from(selectedDevices).join(", "),code,ms,ok,time:new Date()});
+ log=log.slice(0,30);renderLog();
+}
+$("send").onclick=handleRequest;
+$("reset").onclick=()=>{$("endpoint").value=endpoint();$("body").value=JSON.stringify(defaultBody(),null,2);setMethod("GET");$("requestView").textContent="GET "+endpoint()+"\nAccept: application/json\n\n// Request reset.";};
+$("selectAll").onclick=()=>{selectedDevices=new Set(Object.keys(devices));selected=Array.from(selectedDevices).at(-1);document.querySelectorAll("[data-device]").forEach(x=>x.classList.add("selected"));$("endpoint").value=endpoint();$("selectionCount").textContent=selectedDevices.size+" devices selected";$("archDevice").textContent=selectedDevices.size+" devices";$("body").value=JSON.stringify(defaultBody(),null,2);refreshOutputForSelection();};
+$("clearSelection").onclick=()=>{selectedDevices=new Set(["light"]);selected="light";document.querySelectorAll("[data-device]").forEach(x=>x.classList.toggle("selected",x.dataset.device==="light"));$("endpoint").value=endpoint();$("selectionCount").textContent="1 device selected";$("archDevice").textContent=devices.light.name;$("body").value=JSON.stringify(defaultBody(),null,2);refreshOutputForSelection();};
+$("clearLog").onclick=()=>{log=[];renderLog();};
+function renderDeviceStates(){
+ let labels={light:d=>`${d.power?"ON":"OFF"} · ${d.brightness}%`,thermostat:d=>`${d.target.toFixed(1)} °C`,door:d=>d.locked?"LOCKED":"UNLOCKED",fan:d=>d.power?`ON · ${d.speed}%`:"OFF",motion:d=>d.detected?"MOTION":"CLEAR",air:d=>`${d.aqi<50?"GOOD":d.aqi<100?"MODERATE":"POOR"} · ${d.aqi} AQI`,
+ plug:d=>`${d.power?"ON":"OFF"} · ${d.power?d.powerWatts:0} W`,camera:d=>d.online?(d.recording?"RECORDING":"ONLINE"):"OFFLINE",
+ smoke:d=>d.alarm?"ALARM":"CLEAR",leak:d=>d.leakDetected?"LEAK":"DRY",soil:d=>`${d.moisture}%`,
+ energy:d=>`${d.powerKW.toFixed(1)} kW`,garage:d=>d.open?"OPEN":"CLOSED",co2:d=>`${d.ppm} ppm`};
+ Object.keys(devices).forEach(k=>{$("state-"+k).textContent=labels[k](devices[k].state);});
+}
+function renderLog(){$("log").innerHTML=log.length?log.map(x=>`<div class="logrow"><span><b>${x.method}</b> / ${x.device}<br><span class="hint">${x.time.toLocaleTimeString()} · ${x.ms} ms</span></span><span class="pill ${x.ok?"":"error"}">${x.code}</span></div>`).join(""):'<div class="hint">Your API requests will appear here.</div>';}
+function draw(){let c=$("telemetryChart"),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(260,r.width*d);c.height=Math.max(140,r.height*d);let ctx=c.getContext("2d");ctx.setTransform(d,0,0,d,0,0);let w=c.width/d,h=c.height/d,p=22;ctx.clearRect(0,0,w,h);for(let i=0;i<4;i++){let y=p+i*(h-p*2)/3;ctx.strokeStyle="#e9edf5";ctx.beginPath();ctx.moveTo(28,y);ctx.lineTo(w-8,y);ctx.stroke();}ctx.strokeStyle="#6541e8";ctx.lineWidth=2.5;ctx.beginPath();series.forEach((v,i)=>{let x=28+i*(w-38)/Math.max(1,series.length-1),y=h-p-(v-15)/20*(h-p*2);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.fillStyle="#71809a";ctx.font="10px sans-serif";ctx.fillText("35°C",2,p+3);ctx.fillText("15°C",2,h-p+3);}
+function telemetry(){let t=23+Math.random()*4,hum=48+Math.random()*18,aqi=20+Math.round(Math.random()*30);$("temp").textContent=t.toFixed(1)+" °C";$("humidity").textContent=hum.toFixed(0)+"%";$("aqi").textContent=aqi+" AQI";series.push(t);series=series.slice(-35);draw();if(selected==="thermostat"){$("state-thermostat").textContent=t.toFixed(1)+" °C";}if(selected==="air"){$("state-air").textContent=(aqi<50?"GOOD":"MODERATE")+" · "+aqi+" AQI";}}
+function renderInitial(){
+ selected="light";selectedDevices=new Set(["light"]);
+ document.querySelectorAll("[data-device]").forEach(x=>x.classList.toggle("selected",x.dataset.device==="light"));
+ $("endpoint").value=endpoint();$("archDevice").textContent=devices.light.name;
+ $("body").value=JSON.stringify(defaultBody(),null,2);
+ $("selectionCount").textContent="1 device selected";
+ renderDeviceStates();method="GET";document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("active",x.dataset.method==="GET"));updateHint();refreshOutputForSelection();
+}
+renderInitial();telemetry();setInterval(telemetry,1000);window.addEventListener("resize",draw);
+</script></body></html>
