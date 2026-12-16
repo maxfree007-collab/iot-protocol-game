@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoT EduLab | Live Big Data & Multi-Cloud Lab</title>
+<style>
+:root{--navy:#101a31;--blue:#2864f0;--ink:#172744;--muted:#6e809b;--bg:#f4f7fc;--line:#e5ebf4;--green:#079b72;--red:#d84b58;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}
+.side{position:fixed;inset:0 auto 0 0;width:258px;background:var(--navy);color:#dce7ff;padding:20px 14px;display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;gap:11px;align-items:center;padding:5px 9px 22px;border-bottom:1px solid #ffffff20}.logo{width:43px;height:43px;border-radius:13px;background:var(--blue);display:grid;place-items:center;font-size:22px}.brand h1{font-size:18px;margin:0;color:white}.brand p{font-size:11px;margin:3px 0;color:#9db2d8}
+nav{display:grid;gap:7px;margin-top:23px}nav button{border:0;border-radius:12px;background:transparent;color:#a9bad7;text-align:left;padding:13px;font-size:13px}nav button.active{background:var(--blue);color:white;font-weight:750}nav span{display:inline-block;width:27px;font-size:17px}.status{margin-top:auto;background:#050c1e;border:1px solid #ffffff20;border-radius:15px;padding:14px;font-size:12px;color:#a7b8d5}.live{color:#29dfab}
+main{margin-left:258px;padding:27px 30px 45px;max-width:1750px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}.eyebrow{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--blue);font-weight:800}.top h2{margin:5px 0;font-size:24px}.badge{background:#eaf1ff;color:#245ce0;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:750;white-space:nowrap}
+.screen{display:none}.screen.active{display:block;animation:fade .18s}@keyframes fade{from{opacity:.4}to{opacity:1}}
+.heading{text-align:center;max-width:850px;margin:0 auto 23px}.heading h2{font-size:28px;margin:0 0 8px}.heading p{color:var(--muted);line-height:1.5;margin:0;font-size:13px}
+.grid{display:grid;gap:15px}.scenarios{grid-template-columns:repeat(3,minmax(0,1fr))}.card,.panel,.stat{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 16px #1930570a}.scenario{cursor:pointer;overflow:hidden;position:relative}.scenario.selected{outline:3px solid var(--blue)}.art{height:100px;background:linear-gradient(140deg,#f8fbff,#edf4ff);display:grid;place-items:center;font-size:52px}.sbody{padding:13px 15px}.sbody h3{font-size:15px;margin:0 0 5px}.sbody p{font-size:12px;color:var(--muted);margin:0;line-height:1.4}.tick{display:none;position:absolute;right:10px;top:10px;background:var(--blue);color:white;border-radius:50%;width:23px;height:23px;text-align:center;line-height:23px}.selected .tick{display:block}
+.panel{padding:19px}.panel h3{font-size:16px;margin:0 0 5px}.sub{font-size:11px;line-height:1.5;color:var(--muted);margin:0 0 15px}.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.field label{display:block;font-size:11px;font-weight:750;color:#526580;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #dfe6f0;border-radius:9px;background:#fbfcff;color:var(--ink)}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:17px}.btn{border:0;background:var(--blue);color:white;padding:10px 15px;border-radius:9px;font-weight:750;font-size:12px}.btn.alt{background:#edf2fb;color:#304665}.btn.stop{background:#fff0f0;color:#b83242}.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px}.stat{padding:14px}.stat label{font-size:10px;color:#7889a2;font-weight:750}.stat strong{display:block;font-size:23px;margin-top:7px}.stat small{font-size:10px;color:#91a0b3}
+.two{display:grid;grid-template-columns:1.2fr .9fr;gap:15px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.chart{height:230px;position:relative}.chart canvas{width:100%;height:100%}
+.list{display:grid;gap:8px}.item{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:9px;border-radius:10px}.emoji{width:33px;height:33px;display:grid;place-items:center;background:#f0f5ff;border-radius:9px;font-size:17px}.item b{font-size:11px}.item small{display:block;color:#8595aa;font-size:10px;margin-top:3px}
+.tableWrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}th,td{text-align:left;padding:10px;border-bottom:1px solid #edf1f6}th{background:#f8faff;color:#75859e}td{color:#425570}.tag{padding:4px 7px;border-radius:20px;background:#eaf8f3;color:#087e5d;font-size:9px;font-weight:800}.tag.warn{background:#fff4e3;color:#a96a09}
+.services{grid-template-columns:repeat(3,minmax(0,1fr))}.service{padding:13px;border:1px solid var(--line);border-radius:13px;background:white}.service.selected{border:2px solid var(--blue);padding:12px;background:#f7faff}.service h4{margin:6px 0 4px;font-size:13px}.service p{margin:0;color:#7889a2;font-size:10px;line-height:1.4}.service .price{font-size:12px;font-weight:800;color:#1c376a;margin-top:8px}.service label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.service input{margin-top:3px}
+.switchrow{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf1f6;padding:11px 0;font-size:11px}.switchrow small{display:block;color:#8595aa;margin-top:3px}.switch{width:39px;height:21px;border-radius:20px;background:#ccd5e3;position:relative;flex:none}.switch:after{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;border-radius:50%;background:white;transition:.15s}.switch.on{background:var(--blue)}.switch.on:after{left:21px}
+.insight{background:#f5f8ff;border:1px solid #e2eaff;padding:12px;border-radius:11px;margin-top:11px;font-size:11px;line-height:1.5;color:#586b88}.progress{height:8px;background:#edf1f7;border-radius:20px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:var(--blue)}.costTotal{background:linear-gradient(135deg,#1b5cf0,#4387ff);color:white;padding:20px;border-radius:14px}.costTotal small{opacity:.8;font-size:10px;font-weight:750}.costTotal strong{display:block;font-size:32px;margin:7px 0}.costline{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #edf1f6;font-size:11px;color:#526580}.costline b{color:#1d2b45}.note{margin-top:14px;padding:11px;border-radius:10px;background:#fff8e9;border:1px solid #f8e7bd;color:#8b641c;font-size:10px;line-height:1.5}.foot{text-align:center;color:#98a5b7;font-size:10px;margin-top:22px}.muted{color:var(--muted)}.empty{text-align:center;padding:25px;color:#8191a8;font-size:11px}.liveDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#13bd8a;margin-right:6px;box-shadow:0 0 0 4px #13bd8a22}
+@media(max-width:1050px){.side{width:220px}main{margin-left:220px;padding:22px 18px}.scenarios,.services{grid-template-columns:repeat(2,1fr)}.form{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.side{position:relative;width:100%;padding:12px;min-height:0}.brand{padding-bottom:10px}nav{display:flex;overflow:auto;margin-top:10px;gap:4px}nav button{white-space:nowrap;padding:10px;font-size:10px}nav span{width:auto;margin-right:4px}.status{display:none}main{margin:0;padding:17px 12px 30px}.top h2{font-size:19px}.heading h2{font-size:22px}.scenarios,.services,.form,.stats,.two,.three{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<aside class="side">
+ <div class="brand"><div class="logo">🎓</div><div><h1>IoT EduLab</h1><p>Live Big Data & Multi-Cloud Lab</p></div></div>
+ <nav>
+  <button class="active" data-go="scenario"><span>♧</span>1. Scenario & WSN</button>
+  <button data-go="bigdata"><span>▤</span>2. Live Big Data</button>
+  <button data-go="cloud"><span>☁</span>3. Cloud Services</button>
+  <button data-go="analytics"><span>∿</span>4. Analytics & AI</button>
+  <button data-go="billing"><span>＄</span>5. Billing & Pricing</button>
+ </nav>
+ <div class="status"><b>SYSTEM STATUS</b><span class="liveDot"></span><span id="liveStatus">Simulation ready</span><br><small id="streamStatus">No stream started</small></div>
+</aside>
+<main>
+<header class="top"><div><div class="eyebrow">Wireless Sensor Network learning environment</div><h2 id="topTitle">Scenario & WSN Design</h2></div><div class="badge">● Interactive simulation</div></header>
+
+<section id="scenario" class="screen active">
+ <div class="heading"><h2>Step 1: Design Your WSN Scenario</h2><p>Select an application and configure a sensor network. Start a simulated live stream to generate continuously changing data.</p></div>
+ <div class="grid scenarios" id="scenarios">
+  <article class="card scenario selected" data-scenario="city"><div class="tick">✓</div><div class="art">🏙️</div><div class="sbody"><h3>Smart City</h3><p>Traffic, air quality, and noise sensors.</p></div></article>
+  <article class="card scenario" data-scenario="factory"><div class="tick">✓</div><div class="art">🏭</div><div class="sbody"><h3>Smart Factory</h3><p>Machine vibration, temperature, and energy.</p></div></article>
+  <article class="card scenario" data-scenario="farm"><div class="tick">✓</div><div class="art">🌾</div><div class="sbody"><h3>Smart Farm</h3><p>Soil moisture, humidity, and light.</p></div></article>
+  <article class="card scenario" data-scenario="health"><div class="tick">✓</div><div class="art">🩺</div><div class="sbody"><h3>Health Monitor</h3><p>Heart rate, SpO₂, and temperature.</p></div></article>
+  <article class="card scenario" data-scenario="building"><div class="tick">✓</div><div class="art">🏠</div><div class="sbody"><h3>Smart Building</h3><p>Occupancy, comfort, and energy.</p></div></article>
+  <article class="card scenario" data-scenario="water"><div class="tick">✓</div><div class="art">💧</div><div class="sbody"><h3>Water Monitoring</h3><p>pH, turbidity, water level, and flow.</p></div></article>
+ </div>
+ <div class="panel" style="margin-top:17px"><h3>Configure your sensor network</h3><p class="sub">These settings drive the live data stream, monitoring charts, and estimated cloud bill.</p>
+  <div class="form">
+   <div class="field"><label>Number of sensor nodes</label><input id="nodes" type="number" min="1" max="10000" value="50"></div>
+   <div class="field"><label>Network topology</label><select id="topology"><option>Star</option><option>Mesh</option><option>Tree</option><option>Cluster-tree</option></select></div>
+   <div class="field"><label>Wireless protocol</label><select id="protocol"><option>Wi-Fi</option><option>LoRaWAN</option><option>Zigbee</option><option>Bluetooth LE</option><option>6LoWPAN</option><option>NB-IoT</option></select></div>
+   <div class="field"><label>Stream interval</label><select id="interval"><option value="1">Every 1 second</option><option value="2" selected>Every 2 seconds</option><option value="5">Every 5 seconds</option><option value="10">Every 10 seconds</option></select></div>
+   <div class="field"><label>Payload per reading</label><select id="payload"><option value="64">64 bytes</option><option value="128" selected>128 bytes</option><option value="256">256 bytes</option><option value="512">512 bytes</option><option value="1024">1 KB</option></select></div>
+   <div class="field"><label>Data retention</label><select id="retention"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></div>
+  </div>
+  <div class="actions"><span id="summary" class="muted" style="font-size:11px">Selected: Smart City · 50 sensor nodes</span><div><button class="btn alt" id="stopStream">Stop stream</button> <button class="btn" id="startStream">▶ Start live stream</button></div></div>
+ </div>
+</section>
+
+<section id="bigdata" class="screen">
+ <div class="heading"><h2>Step 2: Live Big Data Stream</h2><p>Observe the three Vs of Big Data—volume, velocity, and variety—as simulated sensor events arrive continuously.</p></div>
+ <div class="stats">
+  <div class="stat"><label>VOLUME · DATA GENERATED</label><strong id="volume">0 KB</strong><small>Total payload received in this session</small></div>
+  <div class="stat"><label>VELOCITY · EVENTS / SEC</label><strong id="velocity">0</strong><small>Current incoming event rate</small></div>
+  <div class="stat"><label>VARIETY · DATA TYPES</label><strong id="variety">0</strong><small>Distinct sensor categories</small></div>
+  <div class="stat"><label>TOTAL SENSOR EVENTS</label><strong id="readings">0</strong><small>Events in the live stream</small></div>
+ </div>
+ <div class="two"><div class="panel"><h3>Live data velocity</h3><p class="sub"><span class="liveDot"></span>Incoming events per second over time</p><div class="chart"><canvas id="velocityChart"></canvas></div></div><div class="panel"><h3>Big Data: the three Vs</h3><div id="vProfile" class="list"></div><div class="insight">Volume = how much data is produced. Velocity = how quickly it arrives. Variety = the different formats and sensor categories in the stream.</div></div></div>
+ <div class="panel" style="margin-top:15px"><div class="actions" style="margin:0 0 12px"><div><h3>Live sensor event feed</h3><p class="sub" style="margin:4px 0 0">Newest records appear first.</p></div><button class="btn line" id="csv">↓ Export CSV</button></div><div class="tableWrap"><table><thead><tr><th>Timestamp</th><th>Node</th><th>Sensor type</th><th>Value</th><th>Unit</th><th>Quality</th></tr></thead><tbody id="records"><tr><td colspan="6" class="empty">Start the live stream to receive events.</td></tr></tbody></table></div></div>
+</section>
+
+<section id="cloud" class="screen">
+ <div class="heading"><h2>Step 3: Select Cloud Providers & Services</h2><p>Compare example services from AWS, Microsoft Azure, and Google Cloud. Select services to include them in your architecture and estimated bill.</p></div>
+ <div class="panel" style="margin-bottom:15px"><h3>Choose a cloud provider</h3><p class="sub">Select one provider for this learning scenario.</p><div class="grid services" id="providers">
+  <div class="service selected" data-provider="AWS"><label><input type="radio" name="provider" checked><span><b>🟠 Amazon Web Services</b><p>IoT, streaming, storage, compute, and monitoring.</p></span></label></div>
+  <div class="service" data-provider="Azure"><label><input type="radio" name="provider"><span><b>🔷 Microsoft Azure</b><p>IoT Hub, analytics, storage, and functions.</p></span></label></div>
+  <div class="service" data-provider="Google Cloud"><label><input type="radio" name="provider"><span><b>🌈 Google Cloud</b><p>Pub/Sub, Dataflow, storage, and compute.</p></span></label></div>
+ </div></div>
+ <div class="panel"><div class="actions" style="margin:0 0 12px"><div><h3 id="serviceHeading">AWS services</h3><p class="sub" style="margin:4px 0 0">Tick services to add or remove them from the design.</p></div><span class="badge" id="selectedCount">0 selected</span></div><div class="grid services" id="serviceList"></div>
+ <div class="insight" id="cloudInfo">Service rates shown are illustrative learning estimates, not live provider quotations.</div></div>
+ <div class="panel" style="margin-top:15px"><h3>Deployment configuration</h3><div class="form" style="margin-top:12px">
+  <div class="field"><label>Region</label><select id="region"><option>Asia Pacific (Singapore)</option><option>Asia Pacific (Malaysia)</option><option>Asia Pacific (Tokyo)</option><option>US East</option><option>Europe West</option></select></div>
+  <div class="field"><label>Processing approach</label><select id="processing"><option>Cloud processing</option><option>Edge + Cloud</option><option>Edge processing first</option></select></div>
+  <div class="field"><label>Estimated monthly usage</label><select id="usageLevel"><option value="1">Base usage</option><option value="2">2× usage</option><option value="5">5× usage</option></select></div>
+ </div></div>
+</section>
+
+<section id="analytics" class="screen">
+ <div class="heading"><h2>Step 4: Analytics & AI System Health</h2><p>Monitor the simulated performance of the selected WSN and cloud architecture. Charts update as the stream runs.</p></div>
+ <div class="stats">
+  <div class="stat"><label>OVERALL SYSTEM HEALTH</label><strong id="health">—</strong><small>Illustrative health score</small></div>
+  <div class="stat"><label>CPU UTILISATION</label><strong id="cpu">—</strong><small>Simulated processing load</small></div>
+  <div class="stat"><label>MEMORY UTILISATION</label><strong id="memory">—</strong><small>Simulated memory load</small></div>
+  <div class="stat"><label>NETWORK LATENCY</label><strong id="latency">—</strong><small>Simulated end-to-end delay</small></div>
+ </div>
+ <div class="two"><div class="panel"><h3>Live system performance</h3><p class="sub"><span class="liveDot"></span>Updating with each simulated monitoring interval. Thresholds are illustrative.</p>
+ <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+  <div class="service"><h4>CPU utilisation</h4><p>Compute workload · target below 80%</p><div class="chart" style="height:145px"><canvas id="cpuChart"></canvas></div></div>
+  <div class="service"><h4>Memory utilisation</h4><p>Memory pressure · target below 80%</p><div class="chart" style="height:145px"><canvas id="memoryChart"></canvas></div></div>
+  <div class="service"><h4>Network latency</h4><p>End-to-end delay · lower is better</p><div class="chart" style="height:145px"><canvas id="latencyChart"></canvas></div></div>
+  <div class="service"><h4>Data throughput</h4><p>Incoming events per second</p><div class="chart" style="height:145px"><canvas id="throughputChart"></canvas></div></div>
+ </div>
+ <div class="insight" id="optimizationPanel"><b>Optimization recommendations</b><br>Start the live stream to receive performance recommendations.</div>
+ </div><div class="panel"><h3>Selected architecture health</h3><p class="sub">Status indicators for the configured services.</p><div id="healthChecks"></div><button class="btn" id="runAI" style="margin-top:14px">✦ Run AI-assisted analysis</button><div id="aiResult" class="insight">Start the live stream and select cloud services to generate monitoring insights.</div></div></div>
+ <div class="panel" style="margin-top:15px"><h3>Field-by-field health & maintenance priorities</h3><p class="sub">Each scenario has its own monitored fields. Select a field to mark it as the current maintenance priority.</p><div class="form" style="margin-bottom:14px"><div class="field"><label>Field to maintain</label><select id="maintainField"></select></div><div class="field"><label>Maintenance action</label><select id="maintenanceAction"><option>Inspect sensor</option><option>Calibrate sensor</option><option>Check connectivity</option><option>Replace battery</option><option>Review threshold</option><option>Schedule preventive maintenance</option></select></div><div class="field" style="display:flex;align-items:end"><button class="btn" id="saveMaintenance">Save maintenance priority</button></div></div><div id="fieldHealth" class="grid services"></div><div id="maintenanceLog" class="insight">No maintenance priorities recorded yet.</div></div>
+<div class="panel" style="margin-top:15px"><h3>Alerts & monitoring events</h3><div id="alerts" class="list" style="margin-top:12px"><div class="empty">No alerts generated yet.</div></div></div>
+ <div class="note">Educational simulation: charts and system metrics are generated locally in your browser. They are not measurements from real cloud accounts, physical devices, or production infrastructure. The AI-assisted summary uses transparent rule-based logic, not a trained AI model.</div>
+</section>
+
+<section id="billing" class="screen">
+ <div class="heading"><h2>Step 5: Cloud Billing & Cost Estimation</h2><p>Review the estimated monthly cost of every selected cloud service, based on the WSN volume and your usage settings.</p></div>
+ <div class="two"><div class="panel"><h3>Estimated monthly bill</h3><p class="sub">Illustrative cost estimate in USD.</p><div class="costTotal"><small>ESTIMATED MONTHLY TOTAL</small><strong id="total">$0.00</strong><p id="billContext">Select cloud services to calculate an estimate.</p></div><div id="breakdown"></div></div>
+ <div class="panel"><h3>Usage summary</h3><p class="sub">Current WSN and cloud configuration.</p><div id="usageSummary" class="list"></div><div class="insight">Your estimate changes when you adjust node count, stream interval, payload size, retention, selected provider, services, or usage multiplier.</div></div></div>
+ <div class="panel" style="margin-top:15px"><h3>Provider pricing references</h3><p class="sub">Use the official pricing pages and calculators for current, region-specific quotations.</p><div class="list">
+  <div class="item"><div class="emoji">🟠</div><div><b>AWS Pricing</b><small><a href="https://aws.amazon.com/pricing/" target="_blank" rel="noopener">aws.amazon.com/pricing</a> · <a href="https://calculator.aws/" target="_blank" rel="noopener">AWS Pricing Calculator</a></small></div></div>
+  <div class="item"><div class="emoji">🔷</div><div><b>Microsoft Azure Pricing</b><small><a href="https://azure.microsoft.com/pricing/" target="_blank" rel="noopener">azure.microsoft.com/pricing</a> · <a href="https://azure.microsoft.com/pricing/calculator/" target="_blank" rel="noopener">Azure Pricing Calculator</a></small></div></div>
+  <div class="item"><div class="emoji">🌈</div><div><b>Google Cloud Pricing</b><small><a href="https://cloud.google.com/pricing" target="_blank" rel="noopener">cloud.google.com/pricing</a> · <a href="https://cloud.google.com/products/calculator" target="_blank" rel="noopener">Google Cloud Pricing Calculator</a></small></div></div>
+ </div></div>
+ <div class="note">Pricing disclaimer: per-unit rates in this lab are illustrative placeholders for teaching comparisons, not official or live prices. Actual charges depend on region, service tier, requests, data transfer, retention, free tiers, taxes, and discounts. Verify costs with the provider calculators before purchasing.</div>
+</section>
+<div class="foot">IoT EduLab · Live WSN, Big Data, Multi-Cloud & System Monitoring Simulation · No external cloud account required</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const scenarios={
+ city:{name:"Smart City",types:[["Air quality","AQI",20,130],["Traffic count","vehicles/min",5,95],["Noise level","dB",35,95],["Temperature","°C",20,38]]},
+ factory:{name:"Smart Factory",types:[["Machine vibration","mm/s",.2,8],["Temperature","°C",25,90],["Energy usage","kWh",.5,9],["Humidity","%",30,80]]},
+ farm:{name:"Smart Farm",types:[["Soil moisture","%",15,75],["Air humidity","%",35,85],["Temperature","°C",18,38],["Light intensity","lux",100,900]]},
+ health:{name:"Health Monitor",types:[["Heart rate","bpm",55,115],["SpO₂","%",91,100],["Body temperature","°C",36,38.5],["Respiration rate","breaths/min",10,24]]},
+ building:{name:"Smart Building",types:[["Occupancy","people",0,60],["Temperature","°C",19,32],["Humidity","%",30,80],["Energy usage","kWh",.5,9]]},
+ water:{name:"Water Monitoring",types:[["pH level","pH",5.5,8.5],["Turbidity","NTU",0,15],["Water level","cm",10,100],["Flow rate","L/min",1,30]]}
+};
+const serviceCatalog=[
+ ["Device ingestion","Receive telemetry from sensor nodes"],
+ ["Stream processing","Process incoming events in real time"],
+ ["Cloud storage","Store current and historical sensor data"],
+ ["Serverless compute","Run event-driven processing functions"],
+ ["Monitoring & alerts","Monitor service health and trigger alerts"],
+ ["Analytics / data warehouse","Query and analyse stored sensor data"]
+];
+const providerRates={
+ AWS:[0.65,0.42,0.023,0.20,0.50,5.00],
+ Azure:[0.80,0.45,0.020,0.20,0.60,5.50],
+ "Google Cloud":[0.40,0.50,0.020,0.20,0.50,5.00]
+};
+const titles={scenario:"Scenario & WSN Design",bigdata:"Live Big Data Stream",cloud:"Cloud Services",analytics:"Analytics & AI System Health",billing:"Billing & Pricing"};
+const maintenance={};
+const state={scenario:"city",provider:"AWS",selected:new Set([0,1,2,4]),rows:[],history:[],healthHistory:[],alerts:[],timer:null,totalBytes:0,tick:0,health:{cpu:0,memory:0,latency:0,score:0}};
+function go(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("active",b.dataset.go===id));$("topTitle").textContent=titles[id];if(id==="bigdata")renderBigData();if(id==="analytics")renderAnalytics();if(id==="billing")renderBilling();scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+function cfg(){return{nodes:Math.max(1,Math.min(10000,+$("nodes").value||1)),interval:+$("interval").value,payload:+$("payload").value,retention:+$("retention").value};}
+function summary(){$("summary").textContent=`Selected: ${scenarios[state.scenario].name} · ${cfg().nodes.toLocaleString()} nodes`;}
+document.querySelectorAll("[data-scenario]").forEach(el=>el.onclick=()=>{state.scenario=el.dataset.scenario;document.querySelectorAll("[data-scenario]").forEach(x=>x.classList.toggle("selected",x===el));summary();});
+$("nodes").oninput=summary;
+function fmtBytes(n){if(n<1024)return n.toFixed(0)+" B";if(n<1048576)return(n/1024).toFixed(1)+" KB";if(n<1073741824)return(n/1048576).toFixed(2)+" MB";return(n/1073741824).toFixed(2)+" GB";}
+function start(){if(state.timer)return;state.timer=setInterval(produce,Math.max(500,cfg().interval*1000));$("liveStatus").textContent="Live stream running";$("streamStatus").textContent="New events are arriving";$("startStream").disabled=true;$("stopStream").disabled=false;produce();}
+function stop(){clearInterval(state.timer);state.timer=null;$("liveStatus").textContent="Stream paused";$("streamStatus").textContent="Click Start live stream to resume";$("startStream").disabled=false;$("stopStream").disabled=true;}
+function produce(){let c=cfg(),types=scenarios[state.scenario].types,per=Math.max(1,Math.min(30,Math.ceil(c.nodes/20))),now=new Date();for(let j=0;j<per;j++){let t=types[Math.floor(Math.random()*types.length)],v=t[2]+Math.random()*(t[3]-t[2]);if(Math.random()<.035)v=t[3]+(t[3]-t[2])*.12*Math.random();let row={time:now,node:"NODE-"+String(1+Math.floor(Math.random()*c.nodes)).padStart(3,"0"),type:t[0],value:+v.toFixed(2),unit:t[1],quality:Math.random()>.025?"Valid":"Check"};state.rows.unshift(row);state.totalBytes+=c.payload;}state.rows=state.rows.slice(0,250);state.tick++;let velocity=per/Math.max(1,c.interval);state.history.push(velocity);state.history=state.history.slice(-30);updateHealth();renderBigData();renderAnalytics();renderBilling();}
+$("startStream").onclick=start;$("stopStream").onclick=stop;$("stopStream").disabled=true;
+function draw(id,series,min=0,max=100){let cv=$(id);if(!cv)return;let r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(280,r.width*d);cv.height=Math.max(170,r.height*d);let ctx=cv.getContext("2d");ctx.setTransform(d,0,0,d,0,0);let w=cv.width/d,h=cv.height/d,p=26;ctx.clearRect(0,0,w,h);for(let i=0;i<4;i++){let y=p+i*(h-2*p)/3;ctx.strokeStyle="#e9eef6";ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(w-8,y);ctx.stroke();ctx.fillStyle="#8796aa";ctx.font="10px sans-serif";ctx.fillText((max-i*(max-min)/3).toFixed(0),2,y+3);}series.forEach((s,k)=>{if(!s.values.length)return;ctx.strokeStyle=s.color;ctx.lineWidth=2.2;ctx.beginPath();s.values.forEach((v,i)=>{let x=30+i*(w-40)/Math.max(1,s.values.length-1),y=h-p-(v-min)/(max-min||1)*(h-2*p);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();});}
+function renderBigData(){let types=scenarios[state.scenario].types;$("volume").textContent=fmtBytes(state.totalBytes);$("velocity").textContent=state.history.length?state.history[state.history.length-1].toFixed(1):"0";$("variety").textContent=types.length;$("readings").textContent=state.rows.length?state.tick*Math.max(1,Math.min(30,Math.ceil(cfg().nodes/20))):0;$("vProfile").innerHTML=[["📦","Volume",fmtBytes(state.totalBytes)+" generated"],["⚡","Velocity",$("velocity").textContent+" events/second"],["🧩","Variety",types.map(t=>t[0]).join(", ")],["📡","Active sensor nodes",cfg().nodes.toLocaleString()]].map(a=>`<div class="item"><div class="emoji">${a[0]}</div><div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join("");draw("velocityChart",[{values:state.history,color:"#2864f0"}],0,Math.max(5,...state.history)*1.2);$("records").innerHTML=state.rows.length?state.rows.slice(0,20).map(x=>`<tr><td>${x.time.toLocaleTimeString()}</td><td>${x.node}</td><td>${x.type}</td><td><b>${x.value}</b></td><td>${x.unit}</td><td><span class="tag ${x.quality==="Valid"?"":"warn"}">${x.quality}</span></td></tr>`).join(""):'<tr><td colspan="6" class="empty">Start the live stream to receive events.</td></tr>';}
+$("csv").onclick=()=>{if(!state.rows.length){alert("Start the stream to generate records.");return;}let csv="Timestamp,Node,Sensor type,Value,Unit,Quality\n"+state.rows.map(x=>`${x.time.toISOString()},${x.node},"${x.type}",${x.value},${x.unit},${x.quality}`).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="iot-edulab-live-stream.csv";a.click();URL.revokeObjectURL(a.href);};
+function renderServices(){
+ $("serviceHeading").textContent=state.provider+" · standardised cloud capabilities";
+ $("serviceList").innerHTML=serviceCatalog.map((s,i)=>{let rate=providerRates[state.provider][i],unit=i===2?"GB-month":i===4?"monthly base":i===5?"TB processed":"million units";let price=(i===2||i===4||i===5)?`$${rate.toFixed(3)} / ${unit}`:`$${rate.toFixed(2)} / ${unit}`;return `<div class="service ${state.selected.has(i)?"selected":""}"><label><input type="checkbox" data-service="${i}" ${state.selected.has(i)?"checked":""}><span><h4>${s[0]}</h4><p>${s[1]}</p><div class="price">${price}</div></span></label></div>`;}).join("");
+ $("serviceList").querySelectorAll("[data-service]").forEach(ch=>ch.onchange=()=>{let i=+ch.dataset.service;ch.checked?state.selected.add(i):state.selected.delete(i);renderServices();renderBilling();renderAnalytics();});
+ $("selectedCount").textContent=state.selected.size+" selected";
+ $("cloudInfo").textContent="All three providers use the same six capability categories for easier comparison. Provider rates are illustrative learning estimates, not live quotations.";
+}
+document.querySelectorAll("[data-provider]").forEach(el=>el.onclick=()=>{state.provider=el.dataset.provider;document.querySelectorAll("[data-provider]").forEach(x=>{x.classList.toggle("selected",x===el);x.querySelector("input").checked=x===el;});renderServices();renderBilling();renderAnalytics();});
+function updateHealth(){let n=cfg().nodes,selected=state.selected.size;let cpu=Math.min(96,18+n/120+Math.random()*14+selected*2),mem=Math.min(95,22+n/150+Math.random()*12),lat=18+Math.random()*45+(n>500?n/80:0),score=Math.max(45,Math.min(99,Math.round(100-(cpu*.25+mem*.2+lat*.35+Math.max(0,4-selected)*5)*.35)));let throughput=Math.max(0,(Math.max(1,Math.min(30,Math.ceil(n/20)))/Math.max(1,cfg().interval))*(0.85+Math.random()*0.3));state.health={cpu,mem,lat,score,throughput};state.healthHistory.push({...state.health});state.healthHistory=state.healthHistory.slice(-30);if(score<70&&state.alerts.length<10)state.alerts.unshift({time:new Date(),msg:"System health score is below the illustrative target. Review workload and selected services."});}
+function fieldHealthRows(){
+ return scenarios[state.scenario].types.map(t=>{
+  let vals=state.rows.filter(r=>r.type===t[0]).slice(0,50);
+  let avg=vals.length?vals.reduce((s,r)=>s+r.value,0)/vals.length:(t[2]+t[3])/2;
+  let bad=vals.filter(r=>r.value<t[2]||r.value>t[3]).length;
+  let score=Math.max(35,Math.min(100,Math.round(100-(vals.length?bad/vals.length*130:12))));
+  return {name:t[0],unit:t[1],avg,score,bad,count:vals.length};
+ });
+}
+function renderFieldHealth(){
+ let rows=fieldHealthRows(),sel=$("maintainField"),old=sel.value;
+ sel.innerHTML=rows.map(r=>`<option value="${r.name}">${r.name}</option>`).join("");
+ if(rows.some(r=>r.name===old))sel.value=old;
+ $("fieldHealth").innerHTML=rows.map(r=>`<div class="service"><h4>${r.name}</h4><p>Average: ${r.avg.toFixed(1)} ${r.unit} · Out-of-range: ${r.bad}/${r.count}</p><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:10px"><b>Field health</b><b>${r.score}%</b></div><div class="progress"><span style="width:${r.score}%;background:${r.score<70?'#d84b58':r.score<85?'#e59a2f':'#13a47b'}"></span></div><p style="margin-top:7px">${r.score<70?'Maintenance recommended':r.score<85?'Monitor closely':'Healthy'}</p></div>`).join("");
+ let priorities=Object.entries(maintenance).filter(([k])=>k.startsWith(state.scenario+":"));
+ $("maintenanceLog").innerHTML=priorities.length?'<b>Saved maintenance priorities:</b><br>'+priorities.map(([k,v])=>k.split(":")[1]+" — "+v).join("<br>"):"No maintenance priorities recorded for this scenario yet.";
+}
+$("saveMaintenance").onclick=()=>{let field=$("maintainField").value;if(!field)return;maintenance[state.scenario+":"+field]=$("maintenanceAction").value;renderFieldHealth();};
+function renderAnalytics(){let h=state.health;if(!state.healthHistory.length){renderFieldHealth();$("health").textContent=$("cpu").textContent=$("memory").textContent=$("latency").textContent="—";$("healthChecks").innerHTML='<div class="empty">Start the live stream to monitor the system.</div>';return;}$("health").textContent=h.score+"/100";$("cpu").textContent=h.cpu.toFixed(0)+"%";$("memory").textContent=h.mem.toFixed(0)+"%";$("latency").textContent=h.lat.toFixed(0)+" ms";draw("cpuChart",[{values:state.healthHistory.map(x=>x.cpu),color:"#2864f0"}],0,100);
+ draw("memoryChart",[{values:state.healthHistory.map(x=>x.memory),color:"#13a47b"}],0,100);
+ draw("latencyChart",[{values:state.healthHistory.map(x=>x.latency),color:"#e59a2f"}],0,Math.max(100,...state.healthHistory.map(x=>x.latency))*1.15);
+ draw("throughputChart",[{values:state.healthHistory.map(x=>x.throughput),color:"#805ad5"}],0,Math.max(5,...state.healthHistory.map(x=>x.throughput))*1.2);
+ let tips=[];
+ if(h.cpu>80)tips.push("CPU is high: reduce processing frequency, aggregate events at the edge, or select a larger compute tier.");
+ else tips.push("CPU headroom is healthy: keep the current processing capacity and review trends as node count grows.");
+ if(h.mem>80)tips.push("Memory pressure is high: review buffering, batch sizes, and retention in the processing layer.");
+ else tips.push("Memory use is within the illustrative target: continue monitoring for gradual growth.");
+ if(h.lat>70)tips.push("Latency is elevated: check network topology, stream interval, and geographic region.");
+ else tips.push("Latency is within the illustrative target: maintain the current network path.");
+ $("optimizationPanel").innerHTML="<b>Optimization recommendations</b><br>"+tips.map(t=>"• "+t).join("<br>");
+ renderFieldHealth();let checks=[["Cloud services selected",state.selected.size>0],["Live sensor stream",!!state.timer],["Encryption / security service",state.selected.size>=4],["System health target",h.score>=70]];$("healthChecks").innerHTML=checks.map(([t,ok])=>`<div class="switchrow"><span>${t}</span><span class="tag ${ok?"":"warn"}">${ok?"OK":"Review"}</span></div>`).join("");$("alerts").innerHTML=state.alerts.length?state.alerts.slice(0,6).map(a=>`<div class="item"><div class="emoji">⚠️</div><div><b>${a.msg}</b><small>${a.time.toLocaleTimeString()}</small></div></div>`).join(""):'<div class="empty">No alerts generated yet.</div>';}
+$("runAI").onclick=()=>{if(!state.healthHistory.length){$("aiResult").textContent="Start the live stream first to generate monitoring data.";return;}let h=state.health,advice=h.score<70?"Potential performance concern: check processing load, memory utilisation, and network latency.":h.cpu>75?"CPU utilisation is relatively high. Consider scaling processing capacity or filtering data at the edge.":h.latency>60?"Latency is elevated in this simulation. Review network topology and stream frequency.":"The simulated system is operating within the illustrative health target. Continue monitoring trends."; $("aiResult").innerHTML="<b>✦ Monitoring insight</b><br>"+advice+"<br><small>Rule-based educational analysis · "+new Date().toLocaleTimeString()+"</small>";};
+function estimate(){
+ let c=cfg(),msgs=c.nodes*30*24*3600/c.interval,gb=msgs*c.payload/1073741824,mult=+$("usageLevel").value,retained=gb*c.retention/30,lines=[];
+ state.selected.forEach(i=>{let rate=providerRates[state.provider][i],cost;
+ if(i===2)cost=retained*rate;else if(i===4)cost=rate;else if(i===5)cost=(gb/1024)*rate;else cost=(msgs/1e6)*rate;
+ lines.push({name:serviceCatalog[i][0],cost:cost*mult});});
+ return{lines,total:lines.reduce((s,x)=>s+x.cost,0),msgs,gb,retained};
+}
+function renderBilling(){let v=estimate();$("total").textContent="$"+v.total.toFixed(2);$("billContext").textContent=state.provider+" · "+state.selected.size+" services · monthly estimate";$("breakdown").innerHTML=v.lines.length?v.lines.map(x=>`<div class="costline"><span>${x.name}</span><b>$${x.cost.toFixed(4)}</b></div>`).join("")+'<div class="costline" style="font-weight:800;border:0"><span>Estimated total / month</span><b>$'+v.total.toFixed(2)+'</b></div>':'<div class="empty">Select cloud services to calculate a bill.</div>';$("usageSummary").innerHTML=[["📡","Estimated messages / month",Math.round(v.msgs).toLocaleString()],["📦","Data volume / month",fmtBytes(v.gb*1073741824)],["🗄️","Retained data",fmtBytes(v.retained*1073741824)],["⏱️","Stream interval",cfg().interval+" seconds"],["☁️","Cloud provider",state.provider],["🧩","Selected services",state.selected.size]].map(a=>`<div class="item"><div class="emoji">${a[0]}</div><div><b>${a[1]}</b><small>${a[2]}</small></div></div>`).join("");}
+["nodes","interval","payload","retention","usageLevel","region","processing"].forEach(id=>$(id).addEventListener("change",()=>{summary();renderBilling();if(state.timer&&id==="interval"){stop();start();}}));
+window.addEventListener("resize",()=>{if($("bigdata").classList.contains("active"))renderBigData();if($("analytics").classList.contains("active"))renderAnalytics();});
+summary();renderServices();renderBilling();renderBigData();start();
+</script>
+</body></html>
